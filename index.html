@@ -406,6 +406,54 @@
     .msg-item.unread .msg-name { color: var(--text); }
     .msg-item.unread .msg-preview { color: var(--text); font-weight: 500; }
     .msg-item.unread .msg-avatar { box-shadow: 0 0 0 2px var(--purple); }
+
+    /* ── CHOICE HINTS ── */
+    .choice-hint {
+      display: block; font-size: 0.71em; margin-top: 4px;
+      font-weight: 400; font-style: italic;
+    }
+    .choice-hint.hint-good { color: #13a40e; }
+    .choice-hint.hint-warn { color: #dc2626; }
+
+    /* ── TARIK MOOD ── */
+    .tarik-mood {
+      font-size: 0.78em; padding: 5px 8px; border-radius: 4px;
+      background: var(--card-bg); border: 1px solid var(--border);
+      color: var(--text); text-align: center; flex-shrink: 0;
+    }
+
+    /* ── NPC MOODS ── */
+    .npc-grid { display: flex; flex-direction: column; gap: 5px; }
+    .npc-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.79em;
+    }
+    .npc-name { color: var(--text); font-weight: 500; }
+    .npc-val { color: var(--text-muted); font-size: 0.95em; }
+
+    /* ── ŞİRKET HABERLERİ ── */
+    .haber-item {
+      font-size: 0.73em; color: var(--text-muted); padding: 3px 0;
+      line-height: 1.45; border-bottom: 1px solid var(--border);
+    }
+    .haber-item:last-child { border-bottom: none; }
+
+    /* ── BAŞARIMLAR ── */
+    .basarim-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--purple-light); padding: 3px 10px;
+      border-radius: 20px; font-size: 0.8em; font-weight: 500;
+      color: var(--purple); border: 1px solid transparent;
+    }
+    .basarim-chip.yeni {
+      background: linear-gradient(135deg,#6264A7,#8b5cf6);
+      color: #fff;
+    }
+    body.dark .basarim-chip { color: #a8a9d8; }
+
+    /* ── HAFTALIK OVERLAY ── */
+    #haftalik-overlay .fb-card { max-width: 400px; }
+    .haftalik-deltas { font-size: 0.9em; line-height: 2; margin-bottom: 16px; }
   </style>
 </head>
 <body>
@@ -529,6 +577,17 @@
         <div id="stats-grid"></div>
         <div id="acil-timer" style="display:none"></div>
         <div id="day-info"></div>
+        <div id="tarik-mood" class="tarik-mood" style="display:none"></div>
+        <div id="npc-section" style="display:none">
+          <div class="sidebar-divider"></div>
+          <div class="sidebar-stats-label">Ekip Durumu</div>
+          <div id="npc-grid" class="npc-grid"></div>
+        </div>
+        <div id="haberleri-section" style="display:none">
+          <div class="sidebar-divider"></div>
+          <div class="sidebar-stats-label">Şirket Haberleri</div>
+          <div id="sirket-haberleri"></div>
+        </div>
       </div>
       <!-- main -->
       <div class="game-main">
@@ -557,6 +616,15 @@
     <div class="fb-deltas" id="fb-deltas"></div>
     <div class="fb-text"   id="fb-text"></div>
     <button class="btn btn-y" onclick="feedbackKapat()">Devam →</button>
+  </div>
+</div>
+
+<div class="overlay" id="haftalik-overlay">
+  <div class="fb-card">
+    <div class="fb-deltas" style="font-size:1em;font-weight:700;margin-bottom:8px">📅 Haftalık Özet</div>
+    <div class="fb-text" style="margin-bottom:12px;font-size:0.82em">Son 5 günde neler oldu?</div>
+    <div class="haftalik-deltas" id="haftalik-deltas"></div>
+    <button class="btn btn-y" onclick="haftalikKapat()">Devam →</button>
   </div>
 </div>
 
@@ -1515,6 +1583,39 @@ const CHAIN = [
     ]
   },
   {
+    req:'terfi_hak',
+    t:'⭐ Terfi Teklifi Geldi',
+    m:s=>`Tarık Bey ${patronTonu(s)} seni odasına çağırdı.\n\n"${s.n}, son dönemdeki performansın gerçekten etkileyici. Seni ${TERFI_MAP[s.poz]||'kıdemli bir pozisyon'}a yükseltmek istiyoruz."\n\nBu an için uzun süre çalıştın.`,
+    o:[
+      {m:'Kabul et!',                                k:+20,p:+15,a:+5, i:0, pozUp:true, sets:'terfi_aldi', ac:'El sıkıştınız. Yeni unvanın var. Ekip duyacak.'},
+      {m:'"Detayları konuşalım" de, müzakere et.',   k:+15,p:+5, a:0,  i:0, pozUp:true, sets:'terfi_aldi', ac:'Şartları müzakere ettin. Hem terfi hem daha iyi şartlar.'},
+      {m:'Biraz düşünmek istiyorum.',                k:+5, p:-5, a:0,  i:0, ac:'Tarık Bey bekledi. "Çok bekleme" dedi.'},
+      {m:'Reddet, mevcut rolünde kal.',              k:-5, p:-10,a:0,  i:0, ac:'Tarık Bey anladı ama bir daha sormadı.'}
+    ]
+  },
+  {
+    req:'seyda_ilgi',
+    t:'🌟 Şeyda Mentorluk Teklifi',
+    m:s=>`CTO Şeyda Teams'te yazdı:\n\n"${s.n}, son dönemdeki gelişimin gerçekten etkileyici. Seninle ayda bir 1:1 yapmak istiyorum, sana mentorluk edebilirim."\n\nBu fırsatı beklemiyordun.`,
+    o:[
+      {m:'Heyecanla kabul et.',                        k:+20,p:+10,a:+5, i:0, sets:'seyda_mentor', ac:'Şeyda "bu tepkiyi sevdim" dedi. 1:1 takvime girdi.'},
+      {m:'Kabul et, Tarık Bey\'i de bilgilendir.',     k:+15,p:+15,a:+5, i:0, sets:'seyda_mentor', ac:'Tarık Bey "harika" dedi. Şeyda iki tarafın iletişimini takdir etti.'},
+      {m:'"Hazır değilim sanırım" de.',                k:+5, p:0,  a:0,  i:0, sets:'seyda_mentor', ac:'"Tam konuşmamız gereken şey bu" dedi Şeyda. Kabul saydı.'},
+      {m:'Düşüneceğini söyle.',                        k:0,  p:-5, a:0,  i:0, ac:'Şeyda "tamam, acele etme" dedi.'}
+    ]
+  },
+  {
+    req:'seyda_mentor',
+    t:'📋 Şeyda ile İlk 1:1 Toplantısı',
+    m:s=>`Şeyda ile ilk birebir. Kahveler hazır.\n\n"${s.n}, 5 yıl sonra nerede olmak istiyorsun?"\n\nOdada sessizlik. Cevabın kariyerini şekillendirebilir.`,
+    o:[
+      {m:'"Teknik liderlik istiyorum."',                k:+15,p:+5, a:+5, i:0, sets:'seyda_dost', ac:'Şeyda not aldı. "O zaman şu kitabı oku" dedi. Liste uzun.'},
+      {m:'"Dürüst olacağım: hâlâ bilmiyorum."',        k:+20,p:+5, a:+10,i:0, sets:'seyda_dost', ac:'"Bu dürüstlük değerli" dedi. En doğru cevap buydu.'},
+      {m:'"Şeyda Hanım gibi CTO olmak istiyorum."',    k:+10,p:0,  a:-5, i:0, sets:'seyda_dost', ac:'Şeyda güldü. "Güzel ambisyon." Uzun bir sessizlik oldu.'},
+      {m:'"Şimdilik iyi iş çıkarmak yeterli" de.',     k:+5, p:0,  a:0,  i:0, ac:'Şeyda "bugüne odaklan" yaklaşımını takdir etti.'}
+    ]
+  },
+  {
     req:'sprint_lider',
     t:'📋 Toplantı Liderliği Kalıcı Oldu',
     m:s=>`Tarık Bey bu sabah Slack'te yazdı:\n\n"${s.n}, sprint planningları bundan sonra sen yönetmeye devam et. Ekip senden memnun."\n\nEkip de ayrıca tebrik mesajı atmış. Ama yeni sorumluluk, yeni beklenti demek.`,
@@ -1631,6 +1732,30 @@ const PM = [
   }
 ];
 
+/* ── TERFİ HARİTASI ──────────────────────── */
+const TERFI_MAP = {
+  'Junior Developer':     'Mid-level Developer',
+  'Mid-level Developer':  'Senior Developer',
+  'Senior Developer':     'Tech Lead',
+  'Yapay Zeka Mühendisi': 'Kıdemli YZ Mühendisi',
+  'Test Mühendisi':       'QA Lead',
+  'Proje Yöneticisi':     'Kıdemli PM'
+};
+
+/* ── BAŞARIMLAR ──────────────────────────── */
+const BASARIMLAR = [
+  {id:'ilk_oyna',    icon:'🎮', name:'İlk Gün',          desc:'İlk oyunu tamamladın.'},
+  {id:'kariyer_80',  icon:'🏆', name:'Kariyer Efsanesi',  desc:'Kariyer 80+ ile bitir.'},
+  {id:'patron_80',   icon:'🤝', name:'Patronun Gözdesi',  desc:'Patron 80+ ile bitir.'},
+  {id:'denge_usta',  icon:'🧘', name:'Denge Ustası',      desc:'4 stat birden 55+ ile bitir.'},
+  {id:'ai_sampi',    icon:'🤖', name:'AI Şampiyonu',      desc:'AI workshop arcını tamamla.'},
+  {id:'terfi_aldi',  icon:'⭐', name:'Terfi!',            desc:'Oyun içinde terfi et.'},
+  {id:'kahve_kral',  icon:'☕', name:'Kahve Kahraman',    desc:'Herkese kahve ısmarla.'},
+  {id:'burnout_son', icon:'😵', name:'Burn-out Modu',     desc:'Burn-out ending ile bitir.'},
+  {id:'seyda_dost',  icon:'🌟', name:'Şeyda\'nın Gözesi', desc:'Şeyda mentörlük arcını tamamla.'},
+  {id:'patron_dibe', icon:'😠', name:'Zor Patron',        desc:'Patron 20\'nin altına düş.'},
+];
+
 /* ════════════════════════════════════════════
    DURUM
 ════════════════════════════════════════════ */
@@ -1741,7 +1866,9 @@ function oyunBasla() {
   const cfg=POZ_CONFIG[selPoz]||{kariyer:50,patron:50,arkadaslar:50,aile:50};
   ST={n:ad, poz:selPoz, kultur:selKulturVal,
       kariyer:cfg.kariyer, patron:cfg.patron, arkadaslar:cfg.arkadaslar, aile:cfg.aile,
-      flags:new Set(), stats:{k_up:0,k_dn:0,p_up:0,p_dn:0,zero:0,log:[],decisions:[]}};
+      cem:50, zeynep:50,
+      flags:new Set(), stats:{k_up:0,k_dn:0,p_up:0,p_dn:0,zero:0,log:[],decisions:[]},
+      checkpointStats:{kariyer:cfg.kariyer,patron:cfg.patron,arkadaslar:cfg.arkadaslar,aile:cfg.aile}};
   chainPool=[...CHAIN];
   let pozPool;
   if(selPoz==='Test Mühendisi') pozPool=TM;
@@ -1776,6 +1903,47 @@ function statsGuncelle() {
     sr('😤 Patron',    ST.patron,    'fp')+
     sr('🤝 Arkadaşlar',ST.arkadaslar,'fa')+
     sr('🏠 Aile',      ST.aile,      'fi');
+
+  // Tarık Bey ruh hali
+  const tarikEl = document.getElementById('tarik-mood');
+  if(tarikEl) {
+    const mood = ST.patron>=70 ? '😊 Tarık Bey iyi modda'
+               : ST.patron>=45 ? '😐 Tarık Bey nötr'
+               : ST.patron>=25 ? '😠 Tarık Bey gergin'
+               :                 '🔥 Tarık Bey kızgın';
+    tarikEl.textContent = mood;
+    tarikEl.style.display = 'block';
+  }
+
+  // NPC moods (Cem / Zeynep)
+  const npcGrid = document.getElementById('npc-grid');
+  const npcSec  = document.getElementById('npc-section');
+  if(npcGrid && ST.cem !== undefined) {
+    const cemMood    = ST.cem    >= 65 ? '😄' : ST.cem    >= 35 ? '🙂' : '😒';
+    const zeynepMood = ST.zeynep >= 65 ? '😄' : ST.zeynep >= 35 ? '🙂' : '😒';
+    npcGrid.innerHTML =
+      `<div class="npc-row"><span class="npc-name">Cem Yıldız</span><span class="npc-val">${cemMood} ${ST.cem}</span></div>` +
+      `<div class="npc-row"><span class="npc-name">Zeynep K.</span><span class="npc-val">${zeynepMood} ${ST.zeynep}</span></div>`;
+    if(npcSec) npcSec.style.display = 'block';
+  }
+
+  // Şirket haberleri
+  const haberler = [];
+  if(ST.kariyer >= 75)                        haberler.push('📈 Kariyer zirvede, terfi yakın görünüyor.');
+  else if(ST.kariyer < 35)                    haberler.push('📉 Kariyer düşüşte, dikkatli ol.');
+  if(ST.patron < 30)                          haberler.push('⚠️ Tarık Bey yüksek gerilimde.');
+  else if(ST.patron >= 75)                    haberler.push('✨ Tarık Bey ekipten çok memnun.');
+  if(ST.arkadaslar >= 75)                     haberler.push('🎉 Ofis morali çok yüksek!');
+  else if(ST.arkadaslar < 30)                 haberler.push('😶 Ofis atmosferi gergin.');
+  if(ST.flags && ST.flags.has('ai_sampi'))    haberler.push('🤖 AI workshop büyük ilgi gördü!');
+  if(ST.flags && ST.flags.has('terfi_aldi'))  haberler.push(`⭐ ${ST.n} terfi etti: ${ST.poz}!`);
+  if(ST.flags && ST.flags.has('seyda_mentor'))haberler.push('🌟 Şeyda mentörlük arcı aktif.');
+  const haberleriEl  = document.getElementById('sirket-haberleri');
+  const haberlerSec  = document.getElementById('haberleri-section');
+  if(haberleriEl && haberler.length) {
+    haberleriEl.innerHTML = haberler.slice(0,4).map(h=>`<div class="haber-item">${h}</div>`).join('');
+    if(haberlerSec) haberlerSec.style.display = 'block';
+  }
 }
 function sr(l,v,c){
   return `<div class="s-row">
@@ -1837,9 +2005,18 @@ function secenekler(sc){
   const w=document.getElementById('strip-wrap');
   w.innerHTML='';
   sc.o.forEach(o=>{
-    if(o.req && ST.kariyer < o.req.k) return;
+    if(o.req){
+      if(o.req.k && ST.kariyer    < o.req.k) return;
+      if(o.req.p && ST.patron     < o.req.p) return;
+      if(o.req.a && ST.arkadaslar < o.req.a) return;
+    }
     const b=document.createElement('button');
-    b.className='strip'; b.textContent=o.m;
+    b.className='strip';
+    // Seçim ipuçları
+    let hint='';
+    if(o.p && o.p>0  && ST.patron>=70) hint='<span class="choice-hint hint-good">Tarık Bey bunu sever 😊</span>';
+    else if(o.p && o.p<-5 && ST.patron<30) hint='<span class="choice-hint hint-warn">Tarık Bey buna kızabilir ⚠️</span>';
+    if(hint){ b.innerHTML=o.m+hint; } else { b.textContent=o.m; }
     b.onclick=()=>{ timerDur(); sec(o,w); };
     w.appendChild(b);
   });
@@ -1877,16 +2054,28 @@ function feedbackKapat(){
   if(dp>0) ST.stats.p_up++; else if(dp<0) ST.stats.p_dn++;
   if(!pending.k&&!pending.p&&!pending.a&&!pending.i) ST.stats.zero++;
   if(pending.log) ST.stats.log.push(pending.log);
-  ST.stats.decisions.push({m:pending.m, mag:Math.abs(pending.k||0)+Math.abs(pending.p||0)+Math.abs(pending.a||0)+Math.abs(pending.i||0)});
+  // Seçim metni: butonda HTML olabilir, o.m her zaman string
+  const choiceText = typeof pending.m === 'string' ? pending.m.replace(/<[^>]+>/g,'') : pending.m;
+  ST.stats.decisions.push({m:choiceText, mag:Math.abs(pending.k||0)+Math.abs(pending.p||0)+Math.abs(pending.a||0)+Math.abs(pending.i||0)});
   ST.kariyer    =sik(ST.kariyer   +dkK);
   ST.patron     =sik(ST.patron    +dp);
   ST.arkadaslar =sik(ST.arkadaslar+(pending.a||0));
   ST.aile       =sik(ST.aile     +(pending.i||0));
+  // NPC güncelle
+  if(pending.cem)    ST.cem    =sik(ST.cem    +(pending.cem||0));
+  if(pending.zeynep) ST.zeynep =sik(ST.zeynep +(pending.zeynep||0));
+  // Pozisyon değişikliği (terfi)
+  if(pending.pozUp && TERFI_MAP[ST.poz]) ST.poz = TERFI_MAP[ST.poz];
   // Cascading etkiler
   if(ST.patron < 20) ST.kariyer=sik(ST.kariyer-2);
   if(ST.aile   < 15) ST.kariyer=sik(ST.kariyer-1);
   // NPC hafızası: patron çok düştüyse flag
   if(ST.patron < 25 && !ST.flags.has('patron_kizgin')) ST.flags.add('patron_kizgin');
+  if(ST.patron < 20 && !ST.flags.has('patron_dibe'))   ST.flags.add('patron_dibe');
+  // Şeyda ilgi: kariyer >= 70 → seyda_ilgi flag
+  if(ST.kariyer >= 70 && !ST.flags.has('seyda_ilgi') && !ST.flags.has('seyda_mentor')) ST.flags.add('seyda_ilgi');
+  // Terfi hakkı: kariyer >= 80 → terfi_hak flag
+  if(ST.kariyer >= 80 && !ST.flags.has('terfi_hak') && !ST.flags.has('terfi_aldi')) ST.flags.add('terfi_hak');
   if(pending.sets) ST.flags.add(pending.sets);
   pending=null; qi++;
   // Zincirleme senaryo enjeksiyonu
@@ -1898,11 +2087,34 @@ function feedbackKapat(){
     return true;
   });
   if(qi>=queue.length) sonuc();
+  else if(qi>0 && qi%5===0) haftalikOzetGoster();
   else{
     document.getElementById('sc-text').textContent='';
     document.getElementById('strip-wrap').innerHTML='';
     sahne();
   }
+}
+
+/* ── HAFTALIK ÖZET ── */
+function haftalikOzetGoster(){
+  const curr={kariyer:ST.kariyer,patron:ST.patron,arkadaslar:ST.arkadaslar,aile:ST.aile};
+  const prev=ST.checkpointStats;
+  const dk=curr.kariyer-prev.kariyer, dp=curr.patron-prev.patron;
+  const da=curr.arkadaslar-prev.arkadaslar, di=curr.aile-prev.aile;
+  const fmt=(v,lbl)=>{
+    if(v===0) return `<span style="color:var(--text-muted)">${lbl}: değişmedi</span>`;
+    return `<span class="${v>0?'dp':'dn'}">${v>0?'+':''}${v} ${lbl}</span>`;
+  };
+  document.getElementById('haftalik-deltas').innerHTML=
+    `${fmt(dk,'💼 Kariyer')}<br>${fmt(dp,'😤 Patron')}<br>${fmt(da,'🤝 Arkadaşlar')}<br>${fmt(di,'🏠 Aile')}`;
+  ST.checkpointStats={...curr};
+  document.getElementById('haftalik-overlay').classList.add('show');
+}
+function haftalikKapat(){
+  document.getElementById('haftalik-overlay').classList.remove('show');
+  document.getElementById('sc-text').textContent='';
+  document.getElementById('strip-wrap').innerHTML='';
+  sahne();
 }
 
 /* ── SONUÇ ── */
@@ -2016,6 +2228,47 @@ function sonuc(){
       <ul style="margin:0;padding-left:18px;font-size:0.82em;line-height:1.85;color:var(--text)">${ozet.map(x=>`<li>${x}</li>`).join('')}</ul>
     </div>`;
 
+  // ── Başarımlar (localStorage) ──
+  const kazanilanlar = JSON.parse(localStorage.getItem('basarimlar')||'[]');
+  const yeniBasarimlar = [];
+  // her zaman ilk_oyna
+  if(!kazanilanlar.includes('ilk_oyna')) yeniBasarimlar.push('ilk_oyna');
+  if(k>=80   && !kazanilanlar.includes('kariyer_80'))  yeniBasarimlar.push('kariyer_80');
+  if(p>=80   && !kazanilanlar.includes('patron_80'))   yeniBasarimlar.push('patron_80');
+  if(k>=55&&p>=55&&a>=55&&ai>=55 && !kazanilanlar.includes('denge_usta'))  yeniBasarimlar.push('denge_usta');
+  if(flags.has('ai_sampi')    && !kazanilanlar.includes('ai_sampi'))   yeniBasarimlar.push('ai_sampi');
+  if(flags.has('terfi_aldi')  && !kazanilanlar.includes('terfi_aldi')) yeniBasarimlar.push('terfi_aldi');
+  if(flags.has('kahve_herkese')&&!kazanilanlar.includes('kahve_kral')) yeniBasarimlar.push('kahve_kral');
+  if(flags.has('seyda_dost')  && !kazanilanlar.includes('seyda_dost'))yeniBasarimlar.push('seyda_dost');
+  if(flags.has('patron_dibe') && !kazanilanlar.includes('patron_dibe'))yeniBasarimlar.push('patron_dibe');
+  if(ending && ending.title.includes('Burn-out') && !kazanilanlar.includes('burnout_son')) yeniBasarimlar.push('burnout_son');
+  const tumBasarimlar = [...new Set([...kazanilanlar,...yeniBasarimlar])];
+  localStorage.setItem('basarimlar', JSON.stringify(tumBasarimlar));
+
+  const basarimHTML = tumBasarimlar.length ? `
+    <div style="margin:10px 0 12px;padding:10px 14px;background:var(--card-bg);border:1px dashed var(--border);border-radius:6px">
+      <div style="font-size:0.75em;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px">🏅 Başarımlar (${tumBasarimlar.length}/${BASARIMLAR.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${
+        BASARIMLAR.map(b=>{
+          if(!tumBasarimlar.includes(b.id)) return '';
+          const isNew = yeniBasarimlar.includes(b.id);
+          return `<span class="basarim-chip${isNew?' yeni':''}" title="${b.desc}">${b.icon} ${b.name}${isNew?' ✨':''}</span>`;
+        }).join('')
+      }</div>
+    </div>` : '';
+
+  // ── En yüksek skor (localStorage) ──
+  const prevBest = parseInt(localStorage.getItem('highScore')||'0');
+  const isNewRecord = ort > prevBest;
+  if(isNewRecord) localStorage.setItem('highScore', ort);
+  const skorHTML = `
+    <div style="font-size:0.78em;color:var(--text-muted);margin-bottom:6px">
+      Ortalama skor: <strong style="color:var(--text)">${ort}</strong>
+      ${isNewRecord
+        ? `<span style="margin-left:8px;background:linear-gradient(135deg,#6264A7,#8b5cf6);color:#fff;padding:2px 8px;border-radius:10px;font-size:0.9em">🥇 Yeni Rekor!</span>`
+        : `<span style="margin-left:8px;color:var(--text-muted)">En iyi: ${prevBest}</span>`}
+    </div>`;
+
   document.getElementById('result-inner').innerHTML=`
     <div class="sec-title">🏁 Oyun Bitti</div>
     <p style="font-size:0.82em;color:var(--text-muted);margin:4px 0 14px">${n} · ${poz} · ${kultur==='startup'?'🚀 Startup':'🏢 Kurumsal'} · Makro Yazılım A.Ş.</p>
@@ -2025,8 +2278,10 @@ function sonuc(){
       ${sr('🤝 Arkadaşlar',a,  'fa')}
       ${sr('🏠 Aile',      ai, 'fi')}
     </div>
+    ${skorHTML}
     ${endingHTML}
     ${badgeHTML}
+    ${basarimHTML}
     ${top3HTML}
     ${ozetHTML}
     <div class="result-comment">${pV}</div>
