@@ -154,10 +154,11 @@
     }
     #day-info { font-size: 0.75em; color: var(--text-muted); margin-top: auto; line-height: 1.6; }
     #acil-timer {
-      font-size: 0.85em; font-weight: 700; color: #dc2626;
+      font-size: 1.05em; font-weight: 700; color: #dc2626;
       background: #fee2e2; border: 1.5px solid #dc2626;
-      padding: 2px 8px; border-radius: 4px;
+      padding: 6px 10px; border-radius: 6px;
       text-align: center; letter-spacing: 1px;
+      margin-bottom: 10px;
     }
     body.dark #acil-timer { background: #3f1010; }
     @keyframes pulse-red { 0%,100%{opacity:1} 50%{opacity:0.35} }
@@ -211,7 +212,7 @@
     body.dark .logo-tag { color: #a8a9d8; }
 
     /* ── CHAR SCREEN ── */
-    #s-char {
+    #s-char, #s-mod {
       align-items: center; justify-content: center; padding: 24px;
       overflow-y: auto;
     }
@@ -257,6 +258,12 @@
     body.dark .pos-btn.sel { background: #4f5196; border-color: #6264A7; color: #fff; }
     .kultur-row { display: flex; gap: 8px; }
     .kultur-row .pos-btn { flex: 1; text-align: center; }
+    .mod-row { display: flex; gap: 8px; }
+    .mod-row .pos-btn { flex: 1; text-align: center; padding: 12px 10px; }
+    .mod-emoji { font-size: 1.3em; margin-bottom: 4px; }
+    .mod-name { font-weight: 600; }
+    .mod-desc { font-size: 0.72em; opacity: 0.7; margin-top: 3px; font-weight: 400; }
+    .mod-row .pos-btn.sel .mod-desc { opacity: 0.85; }
 
     /* ── GAME SCREEN ── */
     #s-game { flex-direction: row !important; overflow: hidden; }
@@ -508,7 +515,34 @@
             <button class="pos-btn" id="k-kurumsal" onclick="secKultur('kurumsal',this)">🏢 Kurumsal</button>
           </div>
         </div>
-        <button class="btn btn-y btn-off" id="btn-basla" onclick="oyunBasla()">İşe Başla →</button>
+        <button class="btn btn-y btn-off" id="btn-basla" onclick="goster('s-mod')">Devam →</button>
+      </div>
+    </div>
+
+    <!-- ══ MOD ══ -->
+    <div class="screen t-main" id="s-mod">
+      <div class="char-card">
+        <div class="sec-title">📆 Bugün nasıl bir gün olsun?</div>
+        <div class="form-group">
+          <div class="mod-row" id="mod-list">
+            <button class="pos-btn" id="m-rahat" onclick="secMod('rahat',this)">
+              <div class="mod-emoji">😌</div>
+              <div class="mod-name">Rahat Gün</div>
+              <div class="mod-desc">Az kriz, yumuşak geçişler</div>
+            </button>
+            <button class="pos-btn" id="m-normal" onclick="secMod('normal',this)">
+              <div class="mod-emoji">⚖️</div>
+              <div class="mod-name">Normal Gün</div>
+              <div class="mod-desc">Standart tempo</div>
+            </button>
+            <button class="pos-btn" id="m-stresli" onclick="secMod('stresli',this)">
+              <div class="mod-emoji">🔥</div>
+              <div class="mod-name">Stresli Gün</div>
+              <div class="mod-desc">Bol kriz, sert kararlar</div>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-y btn-off" id="btn-basla-mod" onclick="oyunBasla()">İşe Başla →</button>
       </div>
     </div>
 
@@ -575,7 +609,6 @@
         <div class="sidebar-divider"></div>
         <div class="sidebar-stats-label">Durum</div>
         <div id="stats-grid"></div>
-        <div id="acil-timer" style="display:none"></div>
         <div id="day-info"></div>
         <div id="tarik-mood" class="tarik-mood" style="display:none"></div>
         <div id="npc-section" style="display:none">
@@ -598,6 +631,7 @@
           <div class="sc-text" id="sc-text"></div>
         </div>
         <div class="p-choices">
+          <div id="acil-timer" style="display:none"></div>
           <div class="strip-wrap" id="strip-wrap"></div>
         </div>
       </div>
@@ -641,6 +675,12 @@ const POZLAR = [
   'Test Mühendisi',
   'Proje Yöneticisi'
 ];
+
+const MOD_CONFIG = {
+  rahat:   {acilSayisi:0, timerSure:20, carpan:0.75, label:'😌 Rahat Gün'},
+  normal:  {acilSayisi:1, timerSure:15, carpan:1,    label:'⚖️ Normal Gün'},
+  stresli: {acilSayisi:2, timerSure:10, carpan:1.25, label:'🔥 Stresli Gün'}
+};
 
 /* ── GENEL SENARYO HAVUZU ──────────────────── */
 const GEN = [
@@ -823,14 +863,14 @@ const GEN = [
       {m:'Hotspot aç, 6 kişiyi bağla, sunumu yap.',      k:+15,p:+20,a:+20,i:0, ac:'Telefonun eridi ama sunum oldu.'},
       {m:'Kafeden çalış, sunumu oradan yap.',             k:+10,p:+5, a:+5, i:0, ac:'Pratik çözüm. Kahve de içtin.'},
       {m:'Sunumu ertele, "elimden geleni yaptım" de.',   k:-10,p:-15,a:0,  i:0, ac:'Müşteri sinirle ayrıldı.'},
-      {m:'IT\'e saatte bir Slack mesajı at.',            k:-5, p:0,  a:-10,i:0, ac:'IT seni blokla dı.'}
+      {m:'IT\'ye saatte bir Slack mesajı at.',            k:-5, p:0,  a:-10,i:0, ac:'IT seni blokladı.'}
     ]
   },
   {
     t:'🎸 Kardeşin Konser Biletleri Aldı',
     m:s=>`Kardeşin sürpriz haber: yarın akşam için iki konser bileti almış. "Seninle gitmek istedim!"\n\nYarın sprint finali. Tarık Bey "yarın güncelleme bekliyorum" demişti.`,
     o:[
-      {m:'Git, konsere önce git iş sonra.',        k:-10,p:-15,a:0,  i:+20,ac:'Konser harikaydı. Ama sabah Tarık Bey\'in yüzü hiç güzel değildi.'},
+      {m:'Önce konsere git, iş sonra.',        k:-10,p:-15,a:0,  i:+20,ac:'Konser harikaydı. Ama sabah Tarık Bey\'in yüzü hiç güzel değildi.'},
       {m:'Reddet, "iş var" de.',                  k:+10,p:+10,a:0,  i:-20,ac:'Sprint başarılı. Ama kardeşin yanında oturmadı bir hafta.'},
       {m:'Önce işi bitir, konsere geç git.',      k:+10,p:+5, a:0,  i:+10,ac:'Push\'ladın hem son saati yakaladın.'},
       {m:'Tarihi değiştirmeye çalış.',            k:0,  p:0,  a:0,  i:-5, ac:'Kaldırılabilir bilet değildi. İkisi de olmadı.'}
@@ -842,7 +882,7 @@ const GEN = [
     o:[
       {m:'Toplantıyı ertele, anneni birinci sıraya koy.',  k:-5, p:-15,a:0, i:+25,ac:'Müşteri sinirdi. Ama annen "her zaman işi seçerdin" demedi bu sefer.'},
       {m:'Akrabaya haber ver, sen toplantıya gir.',        k:+10,p:+15,a:0, i:-15,ac:'Toplantı başarılı. Ama aile grubunda "neredeydin?" geldi.'},
-      {m:'Toplantıyı online\'a al, hastaneden katıl.',    k:+5, p:+5, a:0, i:+10,ac:'İkisini de zar zor hallettın.'},
+      {m:'Toplantıyı online\'a al, hastaneden katıl.',    k:+5, p:+5, a:0, i:+10,ac:'İkisini de zar zor hallettin.'},
       {m:'Toplantının başını yap, çıkıp hastaneye git.',  k:0,  p:-5, a:0, i:+15,ac:'İkisi de eksik kaldı ama ikisi için de oradaydın.'}
     ]
   },
@@ -985,7 +1025,7 @@ const GEN = [
     o:[
       {m:'Kovayı al, altına koy.',                        k:+5, p:+10,a:+10,i:0, ac:'Kova ofis ikonuna dönüştü. "Makro Yazılım Şelale Köşesi" olarak işaretlendi Google Maps\'te.'},
       {m:'Masayı taşı.',                                  k:+10,p:0,  a:+5, i:0, ac:'Masayı pencerenin önüne taşıdın. Manzara güzeldi. Su hâlâ damlıyor ama orası artık kimsenin yeri.'},
-      {m:'Binayı hemen terk et, güvenlik riski var.',    k:-15,p:-20,a:+15,i:0, ac:'Tarikin toplantısını böldün. Su değil, boru sızıntısıymış. Risk yoktu. Ama dramatikti.', log:'💧 Boru sızıntısı için binayı tahliye etti'},
+      {m:'Binayı hemen terk et, güvenlik riski var.',    k:-15,p:-20,a:+15,i:0, ac:'Tarık\'ın toplantısını böldün. Su değil, boru sızıntısıymış. Risk yoktu. Ama dramatikti.', log:'💧 Boru sızıntısı için binayı tahliye etti'},
       {m:'Laptop\'u kucağına al, sanki hiçbir şey yokmuş gibi çalış.',k:-5,p:+5,a:+5,i:0,ac:'Tarık Bey toplantıdan çıktı, ıslanmış klavyeni gördü. "Neden söylemedin?" dedi. "Meşguldüm" dedin.'}
     ]
   },
@@ -1060,7 +1100,7 @@ const YZ = [
       {m:'Durumu açıkla: test/prod dağılımı farklıydı.',k:+15,p:-5, a:0,  i:0, ac:'Teknik açıklama ikna etti. Ama "neden kontrol etmedin?" sorusu kaldı.'},
       {m:'"Müşteri verisi kalitesizdi" de.',            k:-15,p:-15,a:-5, i:0, ac:'Müşteriyi suçladın. Müşteri duydu. Görüşme yapıldı.'},
       {m:'Cross-validation ekle, yeniden eğit.',       k:+20,p:+10,a:+5, i:0, ac:'Hızlı düzeltme. Şeyda "problem solving" diye övdü.'},
-      {m:'Post-mortem belgesi hazırla, süreç iyileştir.',k:+25,p:+5,a:+5, i:0, ac:'Kalıcı çözüm. Artık tüm modeller holdout set kullanıyor.'}
+      {m:'Post-mortem belgesi hazırla, süreç iyileştir.',k:+25,p:+5,a:+5, i:0, ac:'Kalıcı çözüm. Artık tüm modeller ayrılmış bir test verisiyle kontrol ediliyor.'}
     ]
   },
   {
@@ -1134,7 +1174,7 @@ const TM = [
       {m:'Sessiz kal, zaten nadir.',               k:-25,p:-20,a:-5,i:0, ac:'Müşteriler keşfetti. Sabahın 3\'ünde acil toplantı.'},
       {m:'PM\'e bildir, release\'i ertele.',       k:+20,p:+15,a:+5,i:0, ac:'Tarık Bey sinirli ama haklı olduğunu kabul etti.'},
       {m:'Sadece developer\'a ilet.',              k:+5, p:0,  a:0, i:0, ac:'"Söyledi mi söylemedi mi" tartışması başladı.'},
-      {m:'"Release edelim ama hot-fix planlayalım."',k:+15,p:+10,a:+5,i:0,ac:'Hot-fix sabah yayına girdi.'}
+      {m:'"Release edelim ama hotfix planlayalım."',k:+15,p:+10,a:+5,i:0,ac:'Hotfix sabah yayına girdi.'}
     ]
   },
   {
@@ -1194,7 +1234,7 @@ const TM = [
       {m:'"Ben test ettim, sorun bende değil" de.',  k:-20,p:-15,a:-10,i:0, ac:'"Peki neden senaryoda yoktu?" sorusu geldi.'},
       {m:'Kabul et, senaryoyu belgele, iyileştir.',  k:+20,p:+15,a:+5, i:0, ac:'Test planı güçlendi.'},
       {m:'Sessiz kal, bekle.',                       k:-10,p:-10,a:-5, i:0, ac:'"Test mühendisi ne iş yapıyor?" sorusu başladı.'},
-      {m:'Hot-fix için test senaryolarını hazırla.',  k:+15,p:+10,a:+10,i:0, ac:'Fix\'in doğru çalıştığını da sen onayladın.'}
+      {m:'Hotfix için test senaryolarını hazırla.',  k:+15,p:+10,a:+10,i:0, ac:'Fix\'in doğru çalıştığını da sen onayladın.'}
     ]
   },
   {
@@ -1272,7 +1312,7 @@ const ACIL = [
       {m:'Hemen rollback yap.',                        k:+20,p:+10,a:+5, i:0, ac:'30 saniyede rollback. Servis geri döndü. "Hızlı tepki" olarak tarihe geçti.'},
       {m:'Root cause bul, sonra fix et.',              k:+15,p:+5, a:0,  i:0, ac:'15 dakika sürdü ama kalıcı çözümdü.'},
       {m:'Ekibi topla, birlikte çöz.',                k:+5, p:0,  a:+10,i:0, ac:'20 dakika. Takım ruhu kurtardı.'},
-      {m:'Panikle, ekrana bak.',                      k:-20,p:-20,a:-10,i:0, ac:'Herkes seni bekledi. Sen monitörü izledin. Tarık Bey devraldu.', log:'🚨 Production\'da panik yaptı'}
+      {m:'Panikle, ekrana bak.',                      k:-20,p:-20,a:-10,i:0, ac:'Herkes seni bekledi. Sen monitörü izledin. Tarık Bey devraldı.', log:'🚨 Production\'da panik yaptı'}
     ]
   },
   {
@@ -1289,7 +1329,7 @@ const ACIL = [
   {
     acil:true, worstIdx:3,
     t:'🔥 ACİL: Deploy Sırasında Kritik Bug',
-    m:s=>`Deploy biteli 3 dakika oldu. Monitoring panoda kırmızı:\n\n"Ödeme modülü hata veriyor — kullanıcılar ödeme yapamıyor."\n\nBu senin deploy'undı.\n\n⏱ Karar an meselesi.`,
+    m:s=>`Deploy biteli 3 dakika oldu. Monitoring panoda kırmızı:\n\n"Ödeme modülü hata veriyor — kullanıcılar ödeme yapamıyor."\n\nBu senin deploy'undu.\n\n⏱ Karar an meselesi.`,
     o:[
       {m:'Hemen rollback tetikle.',                   k:+20,p:+10,a:+5, i:0, ac:'Deploy geri alındı. Ödeme modülü düzeldi. "Doğru karar" dendi.'},
       {m:'Hatayı hızlıca izole et, hotfix yaz.',     k:+15,p:+5, a:0,  i:0, ac:'25 dakikada hotfix yayında. İkinci deploy başarılı.'},
@@ -1350,7 +1390,7 @@ const AILE = [
       {m:'Konuya gir, düşünceni yaz.',               k:-5, p:0,  a:0,  i:-15,ac:'Mesajın 47 yanıt aldı. Şu an sen ve amcan tartışıyorsunuz. Akşama kadar sürdü.', log:'💬 Aile grubunda tartışmaya girdi'},
       {m:'"Seviyorum hepinizi 💜" yaz, geç.',        k:+5, p:0,  a:0,  i:+5, ac:'Grubu susturdun. Teyzen "ne zeki çocuksun" dedi. Mesele kapandı.'},
       {m:'Grubu sessize al, sonra bakarsın.',         k:+10,p:0,  a:0,  i:0,  ac:'İş bitince baktın: hâlâ tartışıyorlardı. Sen dahil olmadan.'},
-      {m:'Grubtan çık.',                             k:0,  p:0,  a:0,  i:-25,ac:'"Gruptan çıkmış" bildirimi herkese gitti. 3 akraba ayrıca aradı.', log:'👋 Aile grubundan çıktı'}
+      {m:'Gruptan çık.',                             k:0,  p:0,  a:0,  i:-25,ac:'"Gruptan çıkmış" bildirimi herkese gitti. 3 akraba ayrıca aradı.', log:'👋 Aile grubundan çıktı'}
     ]
   },
   {
@@ -1468,7 +1508,7 @@ const KURUMSAL = [
       {m:'Dürüstçe doldur, zamanını harca.',          k:+10,p:+5, a:0,  i:-10,ac:'En kapsamlı formu doldurdu etiketi aldın. Seni kimse okumadı.'},
       {m:'Hepsine 4 ver, "iyiyim iyiyim" yaz.',       k:-5, p:-5, a:+5, i:+10,ac:'5 dakikada bitti. Zaman kazandın. Kimse fark etmedi.', log:'📝 47 soruyu 5 dakikada bitirdi'},
       {m:'HR\'a "form çok uzun" geri bildirimi yaz.', k:+5, p:0,  a:+5, i:0, ac:'HR "teşekkürler" dedi. Formu kısaltmadılar. En azından söyledin.'},
-      {m:'Son güne bırak, gece uğraş.',               k:0,  p:0,  a:0,  i:-5, ac:'Gece 23:55\'te gönderdIn. Sistem yavaştı. 23:58\'de girdi. Sağ olsun.'}
+      {m:'Son güne bırak, gece uğraş.',               k:0,  p:0,  a:0,  i:-5, ac:'Gece 23:55\'te gönderdin. Sistem yavaştı. 23:58\'de girdi. Sağ olsun.'}
     ]
   },
   {
@@ -1563,7 +1603,7 @@ const CHAIN = [
   {
     req:'zam_muz',
     t:'📊 Tarık Bey: "Başarını Duydum"',
-    m:s=>`Koridorda Tarık Bey seni durdurdu. ${patronTonu(s).charAt(0).toUpperCase()+patronTonu(s).slice(1)} konuştu:\n\n"Zam görüşmesini çok iyi yönettin ${s.n}. Piyasa araştırmasın etkileyiciydi. Seni kıdemli rolde görmek istiyorum."`,
+    m:s=>`Koridorda Tarık Bey seni durdurdu. ${patronTonu(s).charAt(0).toUpperCase()+patronTonu(s).slice(1)} konuştu:\n\n"Zam görüşmesini çok iyi yönettin ${s.n}. Piyasa araştırman etkileyiciydi. Seni kıdemli rolde görmek istiyorum."`,
     o:[
       {m:'Heyecanla kabul et.',                       k:+20,p:+15,a:+5,i:0, ac:'Kariyer hamlesi yapıldı. Ekip duydu. Tebrikler gecikmedi.'},
       {m:'"Detayları konuşalım" de, müzakere et.',    k:+25,p:+5, a:0, i:0, ac:'İkinci kez müzakere ettin. Bu sefer daha iyi şartlar çıktı.'},
@@ -1600,7 +1640,7 @@ const CHAIN = [
     o:[
       {m:'Heyecanla kabul et.',                        k:+20,p:+10,a:+5, i:0, sets:'seyda_mentor', ac:'Şeyda "bu tepkiyi sevdim" dedi. 1:1 takvime girdi.'},
       {m:'Kabul et, Tarık Bey\'i de bilgilendir.',     k:+15,p:+15,a:+5, i:0, sets:'seyda_mentor', ac:'Tarık Bey "harika" dedi. Şeyda iki tarafın iletişimini takdir etti.'},
-      {m:'"Hazır değilim sanırım" de.',                k:+5, p:0,  a:0,  i:0, sets:'seyda_mentor', ac:'"Tam konuşmamız gereken şey bu" dedi Şeyda. Kabul saydı.'},
+      {m:'"Hazır değilim sanırım" de.',                k:+5, p:0,  a:0,  i:0, sets:'seyda_mentor', ac:'"Tam konuşmamız gereken şey bu" dedi Şeyda. Kabul sayıldı.'},
       {m:'Düşüneceğini söyle.',                        k:0,  p:-5, a:0,  i:0, ac:'Şeyda "tamam, acele etme" dedi.'}
     ]
   },
@@ -1665,7 +1705,7 @@ const PM = [
     m:s=>`Tarık Bey toplantıdan çıktı, sana geldi: "Müşteri küçük bir şey istiyor. Renk değişikliği falan. Yarına kadar olur mu?"\n\nGeliştirici Kerem'e sordun: "Bu 3 günlük iş, 4 servis etkili."`,
     o:[
       {m:'"Olmaz" de, süreci anlat.',                  k:+15,p:-10,a:+15,i:0, ac:'Tarık Bey sinirli ama müşteriyi "3 gün" diye yönlendirdi. Gerçekçi beklenti.'},
-      {m:'"Olur" de, Kerem\'e bask yap.',              k:-15,p:+10,a:-20,i:0, ac:'Kerem gece çalıştı. Bitirdi. Ama bir daha söz verme dedi.'},
+      {m:'"Olur" de, Kerem\'e baskı yap.',              k:-15,p:+10,a:-20,i:0, ac:'Kerem gece çalıştı. Bitirdi. Ama bir daha söz verme dedi.'},
       {m:'Tarık Bey\'i Kerem\'le buluştur.',           k:+20,p:+5, a:+10,i:0, ac:'Kerem teknik durumu anlattı. Tarık Bey beklentiyi düzeltti. Süreç kurtarıldı.'},
       {m:'Yarın için söz ver, uyku uyuma.',            k:-5, p:+5, a:0, i:-15, ac:'Bitti ama ailen "neredesin?" diye yazdı. Mesaj okunmadı olarak kaldı.'}
     ]
@@ -1701,10 +1741,10 @@ const PM = [
     ]
   },
   {
-    t:'📊 Retrospektifde Herkes PM\'i Suçluyor',
+    t:'📊 Retrospektifte Herkes PM\'i Suçluyor',
     m:s=>`Sprint retrospektif. "Ne kötü gitti?" sorusuna 7 post-it geldi. 6\'sında ortak tema:\n\n"İletişim eksikliği", "gereksinimler değişti", "öncelikler belirsizdi"\n\nHepsi senin sorumluluk alanın.`,
     o:[
-      {m:'Savunmaya geç, "ben yaptım" de.',           k:-15,p:-5, a:-20,i:0, ac:'Ekip "PM dinlemiyor" dedi. Retrospektif daha da gerile.'},
+      {m:'Savunmaya geç, "ben yaptım" de.',           k:-15,p:-5, a:-20,i:0, ac:'Ekip "PM dinlemiyor" dedi. Retrospektif daha da gerildi.'},
       {m:'Not al, "haklısınız" de, aksiyon çıkar.',   k:+20,p:+10,a:+20,i:0, ac:'"Dinleyen PM" nadir. Ekip saygı duydu. Sonraki sprint iyiydi.'},
       {m:'"Siz de söylemelidiniz" de.',               k:-10,p:0,  a:-15,i:0, ac:'Teknik doğru ama kriz anında "sen de" işe yaramaz.'},
       {m:'Toplantıyı bitir, "çalışacağım" de.',       k:0,  p:0,  a:+5, i:0, ac:'Somut aksiyon çıkmadı. Herkes yarım kaldı. Ama en azından kavga olmadı.'}
@@ -1752,14 +1792,14 @@ const BASARIMLAR = [
   {id:'terfi_aldi',  icon:'⭐', name:'Terfi!',            desc:'Oyun içinde terfi et.'},
   {id:'kahve_kral',  icon:'☕', name:'Kahve Kahraman',    desc:'Herkese kahve ısmarla.'},
   {id:'burnout_son', icon:'😵', name:'Burn-out Modu',     desc:'Burn-out ending ile bitir.'},
-  {id:'seyda_dost',  icon:'🌟', name:'Şeyda\'nın Gözesi', desc:'Şeyda mentörlük arcını tamamla.'},
+  {id:'seyda_dost',  icon:'🌟', name:'Şeyda\'nın Gözdesi', desc:'Şeyda mentorluk arcını tamamla.'},
   {id:'patron_dibe', icon:'😠', name:'Zor Patron',        desc:'Patron 20\'nin altına düş.'},
 ];
 
 /* ════════════════════════════════════════════
    DURUM
 ════════════════════════════════════════════ */
-let ST={}, queue=[], qi=0, pending=null, selPoz=null, selKulturVal=null, chainPool=[], audioCtx=null, timerInterval=null;
+let ST={}, queue=[], qi=0, pending=null, selPoz=null, selKulturVal=null, selMod=null, chainPool=[], audioCtx=null, timerInterval=null;
 
 /* ── GECE MODU ── */
 function toggleDark(){
@@ -1774,7 +1814,7 @@ if(localStorage.getItem('dark')==='true'){
 
 /* ── ACİL TIMER ── */
 function timerBasla(sc,w){
-  let kalan=15;
+  let kalan=MOD_CONFIG[ST.mod]?.timerSure ?? 15;
   const el=document.getElementById('acil-timer');
   el.style.display='block'; el.textContent=`⏱ ${kalan}s`;
   timerInterval=setInterval(()=>{
@@ -1838,7 +1878,9 @@ function kariyerTag(s){
 
 /* ── KARAKTER ── */
 function charEkrani() {
-  selPoz=null; selKulturVal=null;
+  selPoz=null; selKulturVal=null; selMod=null;
+  document.getElementById('mod-list').querySelectorAll('.pos-btn').forEach(x=>x.classList.remove('sel'));
+  document.getElementById('btn-basla-mod').classList.add('btn-off');
   const list=document.getElementById('pos-list');
   list.innerHTML='';
   POZLAR.forEach(p=>{
@@ -1859,12 +1901,18 @@ function secKultur(k,btn){
   btn.classList.add('sel');
   if(selPoz) document.getElementById('btn-basla').classList.remove('btn-off');
 }
+function secMod(m,btn){
+  selMod=m;
+  document.getElementById('mod-list').querySelectorAll('.pos-btn').forEach(x=>x.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById('btn-basla-mod').classList.remove('btn-off');
+}
 
 function oyunBasla() {
-  if(!selPoz||!selKulturVal)return;
+  if(!selPoz||!selKulturVal||!selMod)return;
   const ad=document.getElementById('char-ad').value.trim()||'Ali';
   const cfg=POZ_CONFIG[selPoz]||{kariyer:50,patron:50,arkadaslar:50,aile:50};
-  ST={n:ad, poz:selPoz, kultur:selKulturVal,
+  ST={n:ad, poz:selPoz, kultur:selKulturVal, mod:selMod,
       kariyer:cfg.kariyer, patron:cfg.patron, arkadaslar:cfg.arkadaslar, aile:cfg.aile,
       cem:50, zeynep:50,
       flags:new Set(), stats:{k_up:0,k_dn:0,p_up:0,p_dn:0,zero:0,log:[],decisions:[]},
@@ -1880,7 +1928,7 @@ function oyunBasla() {
   const qGen    = pozPool ? karistir([...GEN]).slice(0,4) : [];
   const qKultur = karistir([...kulturPool]).slice(0,3);
   const qAile   = karistir([...AILE]).slice(0,2);
-  const qAcil   = karistir([...ACIL]).slice(0,1);
+  const qAcil   = karistir([...ACIL]).slice(0,MOD_CONFIG[selMod].acilSayisi);
   const base    = karistir([...qPoz,...qGen,...qKultur,...qAile,...qAcil]);
   // Run başına 1 şans kartı, rastgele konuma yerleştir
   queue=[...base];
@@ -1895,7 +1943,7 @@ function oyunBasla() {
 function statsGuncelle() {
   document.getElementById('sidebar-name').textContent = ST.n;
   document.getElementById('sidebar-role').textContent = ST.poz;
-  document.getElementById('sidebar-kultur').textContent = ST.kultur==='startup' ? '🚀 Startup' : '🏢 Kurumsal';
+  document.getElementById('sidebar-kultur').textContent = (ST.kultur==='startup' ? '🚀 Startup' : '🏢 Kurumsal') + ' · ' + (MOD_CONFIG[ST.mod]?.label ?? '');
   document.getElementById('msg-seyda').textContent = `${ST.n}'cım işine bakabildin mi? Zama...`;
   document.getElementById('day-info').textContent = `Gün ${qi+1} / ${queue.length}`;
   document.getElementById('stats-grid').innerHTML=
@@ -1937,7 +1985,7 @@ function statsGuncelle() {
   else if(ST.arkadaslar < 30)                 haberler.push('😶 Ofis atmosferi gergin.');
   if(ST.flags && ST.flags.has('ai_sampi'))    haberler.push('🤖 AI workshop büyük ilgi gördü!');
   if(ST.flags && ST.flags.has('terfi_aldi'))  haberler.push(`⭐ ${ST.n} terfi etti: ${ST.poz}!`);
-  if(ST.flags && ST.flags.has('seyda_mentor'))haberler.push('🌟 Şeyda mentörlük arcı aktif.');
+  if(ST.flags && ST.flags.has('seyda_mentor'))haberler.push('🌟 Şeyda mentorluk arcı aktif.');
   const haberleriEl  = document.getElementById('sirket-haberleri');
   const haberlerSec  = document.getElementById('haberleri-section');
   if(haberleriEl && haberler.length) {
@@ -2041,7 +2089,7 @@ function sec(o,w){
 function feedbackKapat(){
   timerDur();
   document.getElementById('overlay').classList.remove('show');
-  let dk=pending.k||0, dp=pending.p||0;
+  let dk=pending.k||0, dp=pending.p||0, da=pending.a||0, di=pending.i||0;
   // Kültür çarpanları
   if(ST.kultur==='startup'){
     dp=Math.round(dp*1.3);
@@ -2050,6 +2098,12 @@ function feedbackKapat(){
   }
   let dkK=dk;
   if(ST.kultur==='kurumsal' && dk>0) dkK=Math.round(dk*0.85);
+  // Gün modu çarpanı
+  const modCarpan=MOD_CONFIG[ST.mod]?.carpan ?? 1;
+  dkK=Math.round(dkK*modCarpan);
+  dp =Math.round(dp *modCarpan);
+  da =Math.round(da *modCarpan);
+  di =Math.round(di *modCarpan);
   if(dkK>0) ST.stats.k_up++; else if(dkK<0) ST.stats.k_dn++;
   if(dp>0) ST.stats.p_up++; else if(dp<0) ST.stats.p_dn++;
   if(!pending.k&&!pending.p&&!pending.a&&!pending.i) ST.stats.zero++;
@@ -2059,8 +2113,8 @@ function feedbackKapat(){
   ST.stats.decisions.push({m:choiceText, mag:Math.abs(pending.k||0)+Math.abs(pending.p||0)+Math.abs(pending.a||0)+Math.abs(pending.i||0)});
   ST.kariyer    =sik(ST.kariyer   +dkK);
   ST.patron     =sik(ST.patron    +dp);
-  ST.arkadaslar =sik(ST.arkadaslar+(pending.a||0));
-  ST.aile       =sik(ST.aile     +(pending.i||0));
+  ST.arkadaslar =sik(ST.arkadaslar+da);
+  ST.aile       =sik(ST.aile     +di);
   // NPC güncelle
   if(pending.cem)    ST.cem    =sik(ST.cem    +(pending.cem||0));
   if(pending.zeynep) ST.zeynep =sik(ST.zeynep +(pending.zeynep||0));
