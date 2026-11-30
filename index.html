@@ -2332,7 +2332,7 @@ const MODLU = {
     stresli: [{
       zincirli:true,
       t:'🔁 Retrospektif: Kıyamet Koptu',
-      m:s=>`Retrospektif. Sprint tam bir felaket: hiçbir iş bitmedi, canlı sistem iki kez çöktü, en büyük müşteri sözleşmeyi feshetmekle tehdit ediyor.\n\nDeniz daha "İyi gidenler" sütununu yazarken Cem patlıyor:\n"İyi giden ne lan? Ne iyi gitti? Üç gecedir sizin yüzünüzden sabahlıyorum!"\n\nBurcu: "Bizim yüzümüzden mi? Ulan sen önce düzgün kod yaz! 'Bende çalışıyor' deyip duruyorsun, s*ktir git kendi bilgisayarına yayın yap o zaman!"\nEce: "İkiniz de beceriksizsiniz! Müşteriye rezil olan benim!"\nCem: "Sen sus! Gereksinim diye peçeteye yazılmış notlar atıyorsun bize, Allah'ın belası!"\n\nKerem bir tomar yapışkan notu duvara fırlattı. Deniz ağlamaklı. Kapıda Tarık Bey belirdi, yüzü mosmor.`,
+      m:s=>`Retrospektif. Sprint tam bir felaket: hiçbir iş bitmedi, canlı sistem iki kez çöktü, en büyük müşteri sözleşmeyi feshetmekle tehdit ediyor.\n\nDeniz daha "İyi gidenler" sütununu yazarken Cem patlıyor:\n"İyi giden ne lan? Ne iyi gitti? Üç gecedir sizin yüzünüzden sabahlıyorum!"\n\nBurcu: "Bizim yüzümüzden mi? Ulan sen önce düzgün kod yaz! 'Bende çalışıyor' deyip duruyorsun, manyak mısın sen? Kendi bilgisayarına yayın yap o zaman!"\nEce: "İkiniz de beceriksizsiniz! Müşteriye rezil olan benim!"\nCem: "Sen sus! Gereksinim diye peçeteye yazılmış notlar atıyorsun bize, gerizekalı mıyız biz?!"\n\nKerem bir tomar yapışkan notu duvara fırlattı. Deniz ağlamaklı. Kapıda Tarık Bey belirdi, yüzü mosmor.`,
       o:[
         {m:`Masaya vur: "Herkes otursun! Bağırmaya devam eden dışarı!"`, k:+15,p:+10,a:+5,i:0, ac:`Oda bir saniye dondu. Cem oturdu, Burcu oturdu. Tarık Bey sana "iyi müdahale" der gibi baktı.`},
         {m:`Sen de patla: "Hepiniz salaksınız, bu sprint sizin yüzünüzden battı!"`, k:-15,p:-15,a:-20,i:0, cem:-15, log:'🤬 Retroda herkese bağırdı', ac:`Artık dört kişi birbirine bağırıyor. Biri kahvesini döktü. Adın "olaylı retro" e-postasında geçiyor.`},
@@ -2716,10 +2716,31 @@ const MAILLER = [
     sec:[{m:'⚽ Varım', etki:{a:+5,i:-2}, ac:'2 gol attın, 1 tane de kendi kalene. Efsane bir akşam.'},
          {m:'🙅 Bu akşam olmaz', etki:{a:-2}, ac:'Kerem: "Hep böyle diyorsun."'}],
     yok:{etki:{a:-2}, ac:'Kerem başkasını buldu. Grupta senin fotoğrafını "kayıp" diye paylaştı.'}},
-  {id:'anne', kimden:'Annen', konu:'akşam gelecek misin', govde:`dolma yaptım. babanda soruyor. bu e postayı kardeşin kurdu`,
-    sec:[{m:'❤️ Gelirim anne', etki:{i:+6,k:-2}, ac:'Annen e-postaya "😍😍😍" ile cevap verdi.'},
-         {m:'😔 Bu akşam olmaz', etki:{i:-4}, ac:'Annen: "peki. dolmayı dondurdum."'}],
-    yok:{etki:{i:-6}, ac:'Annen bu sefer babanı da bilgiye ekledi.'}},
+  {id:'technova', kimden:'TechNova İşe Alım <kariyer@technova.com.tr>', konu:'Sizin için bir pozisyonumuz var', govde:`Merhaba, profilinizi inceledik. Mevcut maaşınızın %40 üzerinde bir pozisyon için tanışmak isteriz. Uygun bir zaman paylaşabilir misiniz?`,
+    sec:[{m:'📅 Görüşme ayarla', etki:{k:+3}, davet:{ad:'🤫 Dış görüşme', onem:3, sabit:true}, ac:'Takvimine "Dış görüşme" diye ekledin. Tarık Bey sorarsa dişçi.'},
+         {m:'🙏 Teşekkür et, şimdilik hayır', etki:{p:+1}, ac:'Kapıyı kibarca kapattın. Belki ileride açılır.'},
+         {m:'🗑️ Sil', etki:{}, ac:'Silindi. Ama %40 aklında kaldı.'}]},
+  {id:'bt_lisans', kimden:'Bilgi İşlem', konu:'Lisans denetimi: bilgisayarınızda uygun olmayan yazılım', govde:`Bilgisayarınızda lisansı olmayan bir ekran kaydı programı tespit edildi. Lütfen kaldırın ya da lisans talep edin.`,
+    sec:[{m:'🧹 Hemen kaldırıyorum', etki:{k:+1}, ac:'Kaldırdın. Bilgi İşlem teşekkür etti.'},
+         {m:'📝 Lisans talep et', etki:{k:+2,p:-1}, ac:'Talep 4 onay aşamasına girdi. 3 hafta sonra görüşürüz.'},
+         {m:'🤷 O program işime yarıyor, kalsın', etki:{k:-4}, ac:'Bilgi İşlem uzaktan kaldırdı ve yöneticini bilgilendirdi.'}]},
+  {id:'hukuk_nda', kritik:true, kimden:'Hukuk Birimi', konu:'Gizlilik sözleşmesi: bugün imzalanmalı', govde:`Yeni müşteri projesi için gizlilik sözleşmesini bugün 17:00'ye kadar e-imza ile onaylamanız gerekmektedir.`,
+    sec:[{m:'✍️ Okuyup imzala', etki:{k:+3}, ac:'12 sayfayı okudun. 9. maddede kahve makinesinden bahsediliyordu. Garip.'},
+         {m:'✅ Okumadan imzala', etki:{k:+1}, ac:'İmzaladın. Ne imzaladığını bilmiyorsun ama imzaladın.'}],
+    yok:{etki:{k:-4,p:-3}, ac:'İmzalamadığın için proje erişimin açılmadı. Tarık Bey sordu.'}},
+  {id:'satinalma', kimden:'Satın Alma', konu:'Monitör talebiniz: onay bekliyor', govde:`Talep ettiğiniz ikinci monitör için 3. onaycı onayı bekleniyor. Talebin gerekçesini detaylandırmanız istendi.`,
+    sec:[{m:'📊 Verimlilik gerekçesi yaz', etki:{k:+2}, ac:'Gerekçen o kadar ikna ediciydi ki 3. onaycı kendine de monitör istedi.'},
+         {m:'🙄 Vazgeçtim, tek ekran yeter', etki:{k:-1}, ac:'Laptop ekranında 14 sekmeyle yaşamaya devam.'}]},
+  {id:'denetim', kritik:true, kimden:'İç Denetim', konu:'Erişim yetkisi gözden geçirme: son gün', govde:`Ekibinizin sistem erişim yetkilerinin gözden geçirilmesi bugün tamamlanmalıdır. Lütfen listeyi onaylayın.`,
+    sec:[{m:'🔍 Listeyi incele, eski hesapları kapat', etki:{k:+4,p:+2}, ac:'İki yıl önce ayrılan birinin hesabı hâlâ açıktı. Kapattın. Denetim memnun.'},
+         {m:'✅ Hepsini onayla', etki:{k:-2}, ac:'Onayladın. Listede ayrılan stajyerin yönetici yetkisi de vardı. Neyse.'}],
+    yok:{etki:{k:-4,p:-3}, ac:'Denetim raporuna "zamanında yanıt verilmedi" notu düştü.'}},
+  {id:'musteri_tesekkur', kimden:'Atlas Lojistik (Müşteri)', konu:'Teşekkürler!', govde:`Geçen haftaki destek için ekibinize teşekkür ederiz. Raporlama ekranı artık çok daha hızlı.`,
+    sec:[{m:'🙏 Teşekkür et, ekibi bilgiye ekle', etki:{a:+3,p:+2}, ac:'Ekip mutlu oldu. Tarık Bey e-postayı yönetim kuruluna iletti.'},
+         {m:'😊 Kısa bir teşekkür yaz', etki:{p:+1}, ac:'Müşteri ilişkisi sağlam.'}]},
+  {id:'ofis_masa', kimden:'Ofis Yönetimi', konu:'Masa düzeni değişikliği', govde:`Gelecek hafta itibarıyla ekibiniz 3. kattaki açık ofise taşınacaktır. Kişisel eşyalarınızı perşembeye kadar kutulayınız.`,
+    sec:[{m:'📦 Tamam, kutuluyorum', etki:{}, ac:'Masanın altından 2019\'dan kalma bir sandviç çıktı.'},
+         {m:'🙋 Pencere kenarı rica ediyorum', etki:{a:-1}, ac:'Ofis Yönetimi "talepler değerlendirilecektir" dedi. Değerlendirilmedi.'}]},
   {id:'tumu_yogurt', kimden:'Tüm Şirket', konu:'Mutfaktaki yoğurt kimin?', govde:`Buzdolabının alt rafındaki yoğurt 3 haftadır duruyor. Sahibi alsın lütfen.`,
     sec:[{m:'↩️ Tümünü yanıtla: "Benim değil"', etki:{k:-3,p:-3,a:+3}, ac:'247 kişiye "benim değil" yazdın. 40 kişi de "benim de değil" yazdı. Kıyamet.'},
          {m:'🙈 Görmezden gel', etki:{}, ac:'Akıllıca. Zincir sensiz 112 mesaja ulaştı.'}],
@@ -3021,62 +3042,44 @@ const KISILER = [
       m3c:{o:['Teşekkürler... 😔'], sec:[]}
     },
     devam:[{d:'m1', en:3}]},
-  {id:'murat', ad:'Murat Bey (Atlas Lojistik)', kisa:'MB', renk:'#b45309', unvan:'Müşteri', gizli:true,
-    gecmis:[], bekle:{etki:{p:-4,k:-2}, mesaj:'Cevap alamadım, Tarık Bey\'i arıyorum.'},
-    genel:['Anlamadım. Net bir tarih verebilir misiniz?', 'Hmm. Peki şimdi ne olacak?'],
+  {id:'hakan', ad:'Hakan (Güvenlik)', kisa:'HG', renk:'#475569', unvan:'Güvenlik Sorumlusu', gizli:true,
+    gecmis:[], genel:['Anlaşıldı 👍', 'Prosedür gereği kayda geçmem lazım 🙂'],
     dugumler:{
-      u1:{o:['Merhaba, numaranızı Tarık Bey verdi.', 'Raporlama ekranı yine yavaş. Bu hafta düzelir mi? Yönetim kurulumuz soruyor.'], sec:[
-        {m:'Ekibe ileteyim, yarın size net bilgi vereyim.', ton:'notr', git:'u2a', etki:{p:+3}},
-        {m:'Bu hafta kesin düzelir.', ton:'olumlu', git:'u2b', etki:{p:+2,k:-2}},
-        {m:'Bunu kurumsal destek kanalına yazmanız gerekiyor.', ton:'olumsuz', git:'u2c', etki:{p:-3}}]},
-      u2a:{o:['Teşekkürler, bu yaklaşım hoşuma gitti. Bir de: Cuma 15 dakikalık bir görüşme yapabilir miyiz?'], sec:[
-        {m:'Tabii, takvime ekliyorum.', ton:'olumlu', git:'u3a', takvim:{ad:'📞 Murat Bey ile görüşme', onem:3, sabit:true, gun:4}, etki:{p:+2}},
-        {m:'Tarık Bey de katılsın, daha iyi olur.', ton:'notr', git:'u3a', etki:{p:+1}}]},
-      u2b:{o:['Kesin mi? Bunu yönetim kuruluna söylüyorum o zaman.'], sec:[
-        {m:'Evet, kesin.', ton:'olumlu', git:'u3b', etki:{k:-3}},
-        {m:'Aslında... ekiple teyit edeyim.', ton:'olumsuz', git:'u2a', etki:{p:-1}}]},
-      u2c:{o:['Destek kanalına 3 kez yazdım zaten. O yüzden size yazıyorum.'], sec:[
-        {m:'Haklısınız, kusura bakmayın. Ben takip ediyorum.', ton:'olumlu', git:'u2a', etki:{p:+2}}]},
-      u3a:{o:['Süper, görüşürüz 👍'], sec:[]},
-      u3b:{o:['Peki. Sözünüzü not aldım.'], sec:[]}
+      h1:{o:['Merhaba, kartınız bu sabah turnikede 3 kez okunmadı 🙂', 'Kart arızalı olabilir. Yenisini çıkaralım mı?'], sec:[
+        {m:'Evet lütfen, teşekkürler.', ton:'olumlu', git:'h2a', etki:{a:+1}},
+        {m:'Sorun yok, yan kapıdan geçiyorum.', ton:'olumsuz', git:'h2b'},
+        {m:'Neden okumuyor ki?', ton:'soru', git:'h2c'}]},
+      h2a:{o:['Tamam, öğlene hazır olur. Bu arada otoparkta aracınızın farları açık kalmış olabilir 🚗'], sec:[
+        {m:'Arabayla gelmedim ki?', ton:'soru', git:'h3a'},
+        {m:'Eyvah, hemen bakıyorum!', ton:'olumlu', git:'h3b'}]},
+      h2b:{o:['Peki, ama her seferinde kayıt düşmem gerekiyor 🙂 Haftada 3 kayıttan sonra form doldurtuyorlar.'], sec:[
+        {m:'Tamam, yeni kart olsun o zaman.', ton:'olumlu', git:'h2a'}]},
+      h2c:{o:['Telefonla aynı cepte duruyorsa manyetik bant bozuluyor. Çok sık oluyor.'], sec:[
+        {m:'O yüzdenmiş! Yeni kart lütfen.', ton:'olumlu', git:'h2a'}]},
+      h3a:{o:['Pardon, plaka benzerliği 😅 İyi çalışmalar!'], sec:[]},
+      h3b:{o:['Ben kapattım zaten, merak etmeyin 👍'], sec:[]}
     },
-    devam:[{d:'u1', en:4}]},
-  {id:'kardes', ad:'Kardeşin', kisa:'K', renk:'#e11d48', unvan:'Aile', gizli:true,
-    gecmis:[], genel:['ne diyosun ya 😂', 'neyse boşver'],
+    devam:[{d:'h1', en:6}]},
+  {id:'selin', ad:'Selin (Pazarlama)', kisa:'SP', renk:'#c026d3', unvan:'Pazarlama Uzmanı', gizli:true,
+    gecmis:[], genel:['Haha tamam 😄', 'Bunu bir de pazarlama diline çevirmem lazım 🙈'],
     dugumler:{
-      d1:{o:['naber', 'akşam annemlere geliyor musun', 'bi de ay sonu biraz sıkıştım, 500 tl atabilir misin 🙏'], sec:[
-        {m:'Atarım, dert etme.', ton:'olumlu', git:'d2a', etki:{i:+5}},
-        {m:'Bu ay ben de sıkışığım ya.', ton:'olumsuz', git:'d2b', etki:{i:-2}},
-        {m:'Ne için lazım?', ton:'soru', git:'d2c'}]},
-      d2a:{o:['en iyi kardeş sensin 😭', 'akşam geliyor musun peki? annem dolma yapıyor'], sec:[
-        {m:'Gelirim!', ton:'olumlu', git:'d3a', etki:{i:+4}},
-        {m:'Bu akşam iş var, hafta sonu gelirim.', ton:'olumsuz', git:'d3b', etki:{i:-2}}]},
-      d2b:{o:['tamam ya dert etme, hallederim', 'akşam geliyor musun bari?'], sec:[
-        {m:'Gelirim.', ton:'olumlu', git:'d3a', etki:{i:+3}},
-        {m:'Bu akşam olmaz.', ton:'olumsuz', git:'d3b', etki:{i:-3}}]},
-      d2c:{o:['konser bileti 🙈 ama sen de gelebilirsin, iki tane alırım!'], sec:[
-        {m:'Ha ha, tamam atıyorum. Ben de geliyorum!', ton:'olumlu', git:'d3a', etki:{i:+6}},
-        {m:'Konser için borç vermem 😄', ton:'olumsuz', git:'d3b', etki:{i:-2}}]},
-      d3a:{o:['süpeer, annem çok sevinecek ❤️'], sec:[]},
-      d3b:{o:['hep iş ya 🙄 tamam'], sec:[]}
+      l1:{o:['Selam! 👋 Yeni özelliği LinkedIn\'de duyuracağız.', 'Bana iki cümleyle ne işe yaradığını anlatır mısın? Teknik terim olmadan lütfen 🙏'], sec:[
+        {m:'Tabii, hemen yazıyorum.', ton:'olumlu', git:'l2a', etki:{k:+2}},
+        {m:'Ürün yöneticisine sorsan daha iyi olur.', ton:'olumsuz', git:'l2b'},
+        {m:'Ne zamana lazım?', ton:'soru', git:'l2c'}]},
+      l2a:{o:['Süper! Bir de ekran görüntüsü atabilir misin? Test ortamından olsa da olur.'], sec:[
+        {m:'Atıyorum, müşteri bilgileri görünmesin diye bulanıklaştırayım.', ton:'olumlu', git:'l3a', etki:{k:+2}},
+        {m:'Canlıdan alayım, daha gerçekçi durur.', ton:'notr', git:'l3b', etki:{k:-3,p:-2}}]},
+      l2b:{o:['Ece\'ye sordum, o da sana yönlendirdi 😅'], sec:[
+        {m:'Peki, yazıyorum.', ton:'olumlu', git:'l2a'}]},
+      l2c:{o:['Bugün 17:00\'de paylaşım planlı 😬'], sec:[
+        {m:'Yetiştiririm.', ton:'olumlu', git:'l2a'},
+        {m:'Bugün zor, yarına kaydırabilir misin?', ton:'olumsuz', git:'l3c'}]},
+      l3a:{o:['Harikasın! Dikkatli olduğun için de ayrıca teşekkürler 🙌'], sec:[]},
+      l3b:{o:['Paylaştım! ...Bir dakika, ekranda bir müşterinin adı mı görünüyor? 😳'], sec:[]},
+      l3c:{o:['Tamam, yarın sabaha alıyorum 👍'], sec:[]}
     },
-    devam:[{d:'d1', en:5}]},
-  {id:'selim', ad:'Selim Kaya (TechNova)', kisa:'SK', renk:'#7c3aed', unvan:'İşe Alım, TechNova', gizli:true,
-    gecmis:[], genel:['Anlıyorum. Yine de kapıyı açık tutalım 🙂', 'Düşünmen için zaman vereyim.'],
-    dugumler:{
-      r1:{o:[s=>`Merhaba ${s.n}! TechNova'dan Selim. Profilini gördüm, çok beğendik.`, 'Senin pozisyonuna yakın bir rol için konuşmak ister misin? Maaş bandı şu ankinin %40 üstü 😉'], sec:[
-        {m:'Dinliyorum, anlat.', ton:'olumlu', git:'r2a', etki:{k:+2}},
-        {m:'Teşekkürler ama şu an ilgilenmiyorum.', ton:'olumsuz', git:'r2b'},
-        {m:'%40 mı? Ciddi misin?', ton:'soru', git:'r2a'}]},
-      r2a:{o:['Ciddiyim 🙂 Bu hafta 1 saatlik bir tanışma görüşmesi yapalım mı? Mesai sonrası da olur.'], sec:[
-        {m:'Olur, takvimime koyuyorum.', ton:'olumlu', git:'r3a', takvim:{ad:'🤫 TechNova görüşmesi', onem:3, sabit:true}, etki:{k:+3}},
-        {m:'Şimdilik sadece bilgi alayım.', ton:'notr', git:'r3b'},
-        {m:'Vazgeçtim, burada mutluyum.', ton:'olumsuz', git:'r2b', etki:{p:+1}}]},
-      r2b:{o:['Anlıyorum! Fikrin değişirse buradayım 👋'], sec:[]},
-      r3a:{o:['Harika! Bu arada... Tarık Bey takviminde "TechNova" yazısını görmesin, ben olsam adını değiştirirdim 😄'], sec:[]},
-      r3b:{o:['Tamam, detayları e-postayla gönderiyorum.'], sec:[]}
-    },
-    devam:[{d:'r1', en:7}]},
+    devam:[{d:'l1', en:8}]},
   {id:'gul', ad:'Gül Hanım (Muhasebe)', kisa:'GH', renk:'#0f766e', unvan:'Muhasebe', gizli:true,
     gecmis:[], genel:['Fiş olmadan olmaz canım.', 'Ben sadece kurallara uyuyorum 🙂'],
     dugumler:{
